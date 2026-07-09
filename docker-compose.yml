@@ -1,0 +1,12 @@
+services:
+    cowrie:
+        image: cowrie/cowrie:latest
+        container_name: ai_honeypot_sensor
+        ports:
+            - "2222:2222" #Sintassi = Porta_del_pc : Porta_del_container
+        volumes:
+            # Mappatura della cartella dei log
+            - ./honeypot/logs:/cowrie/cowrie-git/var/log/cowrie
+            # Mappatura del file di configurazione personalizzato
+            - ./honeypot/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg
+        restart: always    
