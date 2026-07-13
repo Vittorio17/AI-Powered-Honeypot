@@ -9,4 +9,34 @@ services:
             - ./honeypot/logs:/cowrie/cowrie-git/var/log/cowrie
             # Mappatura del file di configurazione personalizzato
             - ./honeypot/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg
+        depends_on:
+            - redis
+        restart: always
+        
+    redis:
+        image: redis:alpine
+        container_name: message_broker
         restart: always    
+        
+    api_service:
+        build: ./api_service
+        container_name: ai_classifier_api
+        ports:
+            - "8000:8000" # Esposta anche all'esterno, testabile su http://localhost:8000/docs
+        volumes:
+            - ./ml_engine:/ml_engine 
+        restart: always
+    
+    data_pipeline:
+        build: ./data_pipeline
+        container_name: ai_pipeline_worker
+        environment:
+            - REDIS_HOST=redis
+            - API_URL=http://api_service:8000/predict
+            - PYTHONUNBUFFERED=1
+        volumes:
+            - ./collected_data:/app/data
+        depends_on:
+            - redis
+            - api_service
+        restart: always
